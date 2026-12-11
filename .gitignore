@@ -40,3 +40,7 @@ Thumbs.db
 /website/**/__pycache__/
 /website/.pytest_cache/
 ytdlp-library/
+
+# Track Stats
+track-stats.json
+track-stats.json.tmp

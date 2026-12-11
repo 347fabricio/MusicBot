@@ -34,6 +34,7 @@ import com.jagrosh.jmusicbot.commands.v2.dj.LibrarySlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.dj.StopSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.dj.VolumeSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.HistorySlashCmd;
+import com.jagrosh.jmusicbot.commands.v2.music.MyTopCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.NowPlayingSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.NpSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.PlaySlashCmd;
@@ -44,6 +45,7 @@ import com.jagrosh.jmusicbot.commands.v2.music.SearchSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.SeekSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.ShuffleSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.SkipSlashCmd;
+import com.jagrosh.jmusicbot.commands.v2.music.TopCmd;
 import com.jagrosh.jmusicbot.settings.SettingsManager;
 import com.jagrosh.jmusicbot.ytdlp.YtDlpSettings;
 import com.jagrosh.jmusicbot.utils.OtherUtil;
@@ -148,7 +150,10 @@ public class CommandFactory {
                     new SkipratioSlashCmd(bot),
                     new SettingsSlashCmd(bot),
                     // Owner commands
-                    new ClearchannelSlashCmd(bot)
+                    new ClearchannelSlashCmd(bot),
+                    // Track-stats commands
+                    new TopCmd(bot),
+                    new MyTopCmd(bot)
             ).setManualUpsert(true);
 
         if (hasYtDlpCommands(config))

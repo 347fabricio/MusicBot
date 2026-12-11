@@ -28,6 +28,7 @@ import javax.swing.JFrame;
 import com.jagrosh.jmusicbot.playlist.PlaylistLoader;
 import com.jagrosh.jmusicbot.settings.SettingsManager;
 import com.jagrosh.jmusicbot.spotify.SpotifyBridge;
+import com.jagrosh.jmusicbot.stats.TrackStatsManager;
 import com.jagrosh.jmusicbot.service.MusicService;
 import com.jagrosh.jmusicbot.service.SearchService;
 import com.jagrosh.jmusicbot.utils.InstanceLock;
@@ -68,6 +69,8 @@ public class Bot
     private JDA jda;
     private JFrame gui;
     private CommandClient commandClient;
+    
+    private final TrackStatsManager trackStatsManager = new TrackStatsManager();
     
     public Bot(EventWaiter waiter, BotConfig config, SettingsManager settings, UserInteraction userInteraction)
     {
@@ -246,6 +249,7 @@ public class Bot
         // Shut down thread pool after audio cleanup to avoid RejectedExecutionException
         threadpool.shutdownNow();
         ytDlp.shutdown();
+        trackStatsManager.shutdown();
 
         if (gui != null)
             gui.dispose();
@@ -279,5 +283,10 @@ public class Bot
     
     public Instant getStartTime() {
         return startTime;
+    }
+    
+    public TrackStatsManager getTrackStatsManager()
+    {
+        return trackStatsManager;
     }
 }

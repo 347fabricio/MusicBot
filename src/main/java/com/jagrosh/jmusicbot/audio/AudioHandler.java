@@ -996,10 +996,16 @@ public class AudioHandler extends AudioEventAdapter implements AudioSendHandler
         // already is, and replaying that asks again instead of downloading unasked. Nor is a
         // library copy switched in for the requested song (replaying that follows its link).
         boolean switchedIn = track != null && switchingTo.compareAndSet(track, null);
-        if (track != null && !switchedIn && !(track instanceof LibraryAudioTrack libraryTrack && libraryTrack.isGated()))
+        boolean isGatedPlaceholder = track instanceof LibraryAudioTrack libraryTrack && libraryTrack.isGated();
+        RequestMetadata rm = track != null ? track.getUserData(RequestMetadata.class) : null;
+
+        if (track != null && !switchedIn && !isGatedPlaceholder)
         {
-            QueuedTrack startedTrack = new QueuedTrack(track.makeClone(), track.getUserData(RequestMetadata.class));
+            QueuedTrack startedTrack = new QueuedTrack(track.makeClone(), rm);
             queue.addToHistory(startedTrack);
+
+            long requesterId = (rm != null) ? rm.getOwner() : 0L;
+            manager.getBot().getTrackStatsManager().recordPlay(guildId, requesterId, track);
         }
 
         if (lastReason == null)
