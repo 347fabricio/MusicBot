@@ -12,6 +12,27 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+/**
+ * Thread-safe manager responsible for tracking, ranking, and persisting audio track play statistics.
+ * <p>
+ * This class records playback occurrences at both the guild and individual user levels, maintaining an in-memory
+ * metadata catalog alongside play count maps. To minimize disk I/O overhead during active playback, updates are
+ * buffered in memory and asynchronously flushed to {@code track-stats.json} using atomic file operations.
+ * </p>
+ *
+ * <h2>Key Features:</h2>
+ * <ul>
+ * <li><b>Dual-Scope Tracking:</b> Aggregates play counts per guild and per user within each guild, enabling both
+ * server-wide and personal top-track rankings.</li>
+ * <li><b>Concurrent Access:</b> Backed by {@link ConcurrentHashMap} structures to allow lock-free reads and thread-safe
+ * updates across audio player and command threads.</li>
+ * <li><b>Throttled Atomic Persistence:</b> Uses a background daemon {@link ScheduledExecutorService} to periodically
+ * flush dirty state via temporary file staging and {@link StandardCopyOption#ATOMIC_MOVE}, preventing data corruption
+ * on unexpected shutdowns.</li>
+ * <li><b>Metadata Deduplication:</b> Stores track details ({@link TrackMeta}) once in a central catalog keyed by URI
+ * (or {@code title|author} fallback) rather than duplicating strings per play.</li>
+ * </ul>
+ */
 public class TrackStatsManager
 {
 	private static final Logger LOG = LoggerFactory.getLogger(TrackStatsManager.class);
@@ -50,8 +71,8 @@ public class TrackStatsManager
 		AudioTrackInfo info = track.getInfo();
 		String key = (info.uri != null && !info.uri.isBlank()) ? info.uri : (info.title + "|" + info.author);
 
-		catalog.put(key, new TrackMeta(key, info.title != null ? info.title : "Título desconhecido",
-				info.author != null ? info.author : "Desconhecido", info.length));
+		catalog.put(key, new TrackMeta(key, info.title != null ? info.title : "Unknown Title",
+				info.author != null ? info.author : "Unknown", info.length));
 
 		serverCounts.computeIfAbsent(guildId, k -> new ConcurrentHashMap<>()).merge(key, 1, Integer::sum);
 
