@@ -40,6 +40,15 @@ import org.slf4j.LoggerFactory;
  */
 public class SpotifyBridge
 {
+	public enum Status
+    {
+        DISABLED_IN_CONFIG,
+        INIT_FAILED,
+        READY
+    }
+	
+	private static volatile Status status = Status.DISABLED_IN_CONFIG;
+
 	private static final Logger LOG = LoggerFactory.getLogger(SpotifyBridge.class);
 
 	private static final SpotifyCache CACHE = new SpotifyCache();
@@ -51,22 +60,37 @@ public class SpotifyBridge
 	private static final SpotifyType SMOKE_TEST_TYPE = SpotifyType.TRACK;
 	private static final String SMOKE_TEST_ID = "02vw0tjLamMJAzMlCSiNH3";
 
-	private static boolean enabled = false;
+    public static Status getStatus()
+    {
+        return status;
+    }
 
 	/**
-     * Validates that the Python interpreter, {@code scraper.py} script extraction, and scraper dependencies
-     * are present and functional at startup by executing a pre-flight smoke test.
-     *
-     * @param config the bot configuration instance containing global settings
-     */
-	public static void init(BotConfig config)
+	 * Initializes the {@code SpotifyBridge} at startup.
+	 * <p>
+	 * Verifies whether Spotify integration is enabled in {@link BotConfig}. If enabled,
+	 * extracts the bundled {@code scraper.py} script to disk and executes a pre-flight
+	 * smoke test to confirm that the configured Python interpreter and scraper dependencies
+	 * are available and functional. If disabled or if any verification step fails,
+	 * Spotify support remains inactive for the current runtime.
+	 *
+	 * @param config the bot configuration instance containing Spotify settings
+	 */
+    public static void init(BotConfig config)
     {
+        if (config == null || !config.isSpotifyEnabled())
+        {
+            status = Status.DISABLED_IN_CONFIG;
+            LOG.info("Spotify support is disabled. To enable it, set `spotify.enabled = true` in `config.txt` (requires Python) and restart the bot.");
+            return;
+        }
+
         try
         {
             File scriptFile = PythonScriptManager.getScriptFile();
             if (scriptFile == null || !scriptFile.exists())
             {
-                enabled = false;
+                status = Status.INIT_FAILED;
                 LOG.error("SpotifyBridge startup failed: Unable to locate or extract scraper.py from resources.");
                 return;
             }
@@ -75,23 +99,22 @@ public class SpotifyBridge
 
             if (testResult != null && testResult.success())
             {
-                enabled = true;
+                status = Status.READY;
                 LOG.info("SpotifyBridge initialized successfully. Pre-flight check passed.");
             }
             else
             {
-                enabled = false;
+                status = Status.INIT_FAILED;
                 String reason = (testResult != null) ? testResult.errorMessage() : "Null result from script";
                 LOG.warn("SpotifyBridge pre-flight verification failed: {}. Spotify features will be disabled.", reason);
             }
         }
         catch (Exception e)
         {
-            enabled = false;
+            status = Status.INIT_FAILED;
             LOG.warn("SpotifyBridge initialization exception: {}. Spotify integration will be disabled.", e.getMessage(), e);
         }
     }
-
 	/**
      * Retrieves metadata for a given Spotify entity, checking the in-memory JVM cache before spawning
      * an external Python scraping process.
@@ -105,7 +128,7 @@ public class SpotifyBridge
         if (type == null)
             return SpotifyResult.failure("Invalid Spotify type");
 
-        if (!isEnabled())
+        if (!isAvailable())
         {
             LOG.warn("Spotify request for [{}:{}] dropped because SpotifyBridge is disabled.", type.getValue(), id);
             return SpotifyResult.failure("Spotify integration is disabled");
@@ -144,9 +167,9 @@ public class SpotifyBridge
      *
      * @return {@code true} if startup pre-flight checks passed; {@code false} otherwise
      */
-	public static boolean isEnabled()
+	public static boolean isAvailable()
 	{
-		return enabled;
+		return status == Status.READY;
 	}
 
 	/**
@@ -314,8 +337,11 @@ public class SpotifyBridge
 	 * thread resources. Configured with a custom thread factory that assigns recognizable thread names
 	 * ({@code "SpotifyBridge-Worker"}) for streamlined logging and stack trace diagnostics.
 	 */
-    private static final ExecutorService BRIDGE_EXECUTOR = Executors.newFixedThreadPool(MAX_CONCURRENT_SCRAPERS,
-            r -> new Thread(r, "SpotifyBridge-Worker"));
+	private static final ExecutorService BRIDGE_EXECUTOR = Executors.newFixedThreadPool(MAX_CONCURRENT_SCRAPERS, r -> {
+	    Thread t = new Thread(r, "SpotifyBridge-Worker");
+	    t.setDaemon(true);
+	    return t;
+	});
 
     /**
      * Asynchronously retrieves Spotify track metadata without blocking the calling thread.

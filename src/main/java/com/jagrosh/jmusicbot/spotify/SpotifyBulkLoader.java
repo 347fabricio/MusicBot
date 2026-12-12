@@ -24,7 +24,7 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 
 /**
@@ -102,7 +102,7 @@ public class SpotifyBulkLoader
      * @param musicService the music management service handling queueing logic
      * @param hook         the Discord slash interaction hook for deferred message edits
      */
-    public static void loadPlaylist(Bot bot, Guild guild, Member member, TextChannel channel,
+    public static void loadPlaylist(Bot bot, Guild guild, Member member, GuildMessageChannel channel,
             SpotifyResult result, MusicService musicService, InteractionHook hook)
     {
         if (result == null || result.tracks() == null || result.tracks().isEmpty())

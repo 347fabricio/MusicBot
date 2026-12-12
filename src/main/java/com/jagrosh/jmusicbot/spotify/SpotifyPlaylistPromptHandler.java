@@ -21,7 +21,7 @@ import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.exceptions.ErrorHandler;
@@ -38,7 +38,7 @@ public class SpotifyPlaylistPromptHandler implements AudioLoadResultHandler
     private final Bot bot;
     private final Guild guild;
     private final Member member;
-    private final TextChannel channel;
+    private final GuildMessageChannel channel;
     private final OutputAdapter output;
     private final SpotifyResult result;
 
@@ -63,7 +63,7 @@ public class SpotifyPlaylistPromptHandler implements AudioLoadResultHandler
      * @param result       the parsed {@link SpotifyResult} containing resolved tracks
      * @param musicService the music management service handling audio state
      */
-    public SpotifyPlaylistPromptHandler(Bot bot, Guild guild, Member member, TextChannel channel,
+    public SpotifyPlaylistPromptHandler(Bot bot, Guild guild, Member member, GuildMessageChannel channel,
             OutputAdapter output, SpotifyResult result, MusicService musicService)
     {
         this.bot = bot;

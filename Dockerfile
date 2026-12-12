@@ -12,10 +12,6 @@ WORKDIR /build
 # Copy pom.xml first for better layer caching
 COPY --link pom.xml .
 
-# Download dependencies with BuildKit cache mount for Maven repository
-# This significantly speeds up builds by persisting dependencies between builds
-RUN --mount=type=cache,target=/root/.m2/repository \
-    mvn dependency:go-offline -B -Pdocker
 
 # Copy source code
 COPY --link src ./src
@@ -65,7 +61,7 @@ FROM bitnami/minideb:trixie
 # OCI image labels for better traceability and management
 LABEL org.opencontainers.image.title="JMusicBot" \
       org.opencontainers.image.description="A cross-platform Discord music bot with a clean interface" \
-      org.opencontainers.image.url="https://jmusicbot.com" \
+      org.opencontainers.image.url="https://arif-banai.github.io/MusicBot/" \
       org.opencontainers.image.source="https://github.com/arif-banai/MusicBot" \
       org.opencontainers.image.vendor="JMusicBot" \
       org.opencontainers.image.licenses="Apache-2.0"
@@ -73,6 +69,8 @@ LABEL org.opencontainers.image.title="JMusicBot" \
 # Copy custom JRE from jre-builder stage
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
+# A UTF-8 locale, so Java can open files with non-ASCII names (e.g. downloaded songs).
+ENV LANG=C.UTF-8
 COPY --from=jre-builder /javaruntime $JAVA_HOME
 
 # Create non-root user and application directories in single layer
