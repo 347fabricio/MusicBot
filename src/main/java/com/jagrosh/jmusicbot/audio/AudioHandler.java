@@ -20,6 +20,7 @@ import com.jagrosh.jmusicbot.queue.AbstractQueue;
 import com.jagrosh.jmusicbot.settings.QueueType;
 import com.jagrosh.jmusicbot.settings.RepeatMode;
 import com.jagrosh.jmusicbot.settings.Settings;
+import com.jagrosh.jmusicbot.stats.TrackStatsManager;
 import com.jagrosh.jmusicbot.utils.MessageFormatter;
 import com.jagrosh.jmusicbot.ytdlp.LibraryAudioTrack;
 import com.jagrosh.jmusicbot.ytdlp.MatchSuggestions;
@@ -1005,7 +1006,12 @@ public class AudioHandler extends AudioEventAdapter implements AudioSendHandler
             queue.addToHistory(startedTrack);
 
             long requesterId = (rm != null) ? rm.getOwner() : 0L;
-            manager.getBot().getTrackStatsManager().recordPlay(guildId, requesterId, track);
+            
+            TrackStatsManager stats = manager.getBot().getTrackStatsManager();
+            if (stats != null)
+            {
+                stats.recordPlay(guildId, requesterId, track);
+            }
         }
 
         if (lastReason == null)

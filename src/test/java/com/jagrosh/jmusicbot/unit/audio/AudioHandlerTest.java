@@ -20,6 +20,7 @@ import com.jagrosh.jmusicbot.audio.AudioHandler;
 import com.jagrosh.jmusicbot.audio.QueuedTrack;
 import com.jagrosh.jmusicbot.settings.QueueType;
 import com.jagrosh.jmusicbot.settings.RepeatMode;
+import com.jagrosh.jmusicbot.stats.TrackStatsManager;
 import com.jagrosh.jmusicbot.ytdlp.LibraryAudioTrack;
 import com.jagrosh.jmusicbot.ytdlp.LibraryEntry;
 import com.jagrosh.jmusicbot.ytdlp.YtDlpPrompt;
@@ -65,6 +66,7 @@ public class AudioHandlerTest extends TestBase {
         super.setUp();
         when(settings.getQueueType()).thenReturn(QueueType.FAIR);
         when(settings.getRepeatMode()).thenReturn(RepeatMode.OFF);
+        when(bot.getTrackStatsManager()).thenReturn(mock(TrackStatsManager.class));
 
         // AudioHandler's constructor is not visible, so use reflection to instantiate it for testing
         try {
