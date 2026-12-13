@@ -37,6 +37,7 @@ import com.jagrosh.jmusicbot.commands.v2.music.HistorySlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.MyTopCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.NowPlayingSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.NpSlashCmd;
+import com.jagrosh.jmusicbot.commands.v2.music.PlayLocalCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.PlaySlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.PlaylistsSlashCmd;
 import com.jagrosh.jmusicbot.commands.v2.music.QueueSlashCmd;
@@ -153,7 +154,9 @@ public class CommandFactory {
                     new ClearchannelSlashCmd(bot),
                     // Track-stats commands
                     new TopCmd(bot),
-                    new MyTopCmd(bot)
+                    new MyTopCmd(bot),
+                    // Play local command
+                    new PlayLocalCmd(bot, bot.getLocalBrowserManager())                   
             ).setManualUpsert(true);
 
         if (hasYtDlpCommands(config))

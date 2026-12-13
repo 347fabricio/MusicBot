@@ -23,6 +23,7 @@ import com.jagrosh.jmusicbot.audio.AudioLoadWrapper;
 import com.jagrosh.jmusicbot.audio.NowPlayingHandler;
 import com.jagrosh.jmusicbot.audio.PlayerManager;
 import com.jagrosh.jmusicbot.audio.TrackLoadingMonitor;
+import com.jagrosh.jmusicbot.commands.v2.music.LocalBrowserManager;
 import com.jagrosh.jmusicbot.entities.UserInteraction;
 import javax.swing.JFrame;
 import com.jagrosh.jmusicbot.playlist.PlaylistLoader;
@@ -64,6 +65,8 @@ public class Bot
     private final Instant startTime;
     private final AudioLoadWrapper audioLoadWrapper;
     private final YtDlpService ytDlp;
+    private final LocalBrowserManager localBrowserManager;
+    
     
     private boolean shuttingDown = false;
     private JDA jda;
@@ -102,6 +105,8 @@ public class Bot
         this.audioLoadWrapper = isNoGUI() 
             ? AudioLoadWrapper.NO_OP 
             : TrackLoadingMonitor.getInstance();
+        
+        this.localBrowserManager = new LocalBrowserManager(this);
     }
     
     public BotConfig getConfig()
@@ -253,6 +258,10 @@ public class Bot
 
         if (gui != null)
             gui.dispose();
+        
+        localBrowserManager.shutdown();
+        
+        
         InstanceLock.release();
         System.exit(0);
     }
@@ -288,5 +297,10 @@ public class Bot
     public TrackStatsManager getTrackStatsManager()
     {
         return trackStatsManager;
+    }
+    
+    public LocalBrowserManager getLocalBrowserManager()
+    {
+        return localBrowserManager;
     }
 }
