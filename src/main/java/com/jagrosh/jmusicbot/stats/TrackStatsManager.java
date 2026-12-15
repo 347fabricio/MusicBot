@@ -71,8 +71,30 @@ public class TrackStatsManager
 		AudioTrackInfo info = track.getInfo();
 		String key = (info.uri != null && !info.uri.isBlank()) ? info.uri : (info.title + "|" + info.author);
 
-		catalog.put(key, new TrackMeta(key, info.title != null ? info.title : "Unknown Title",
-				info.author != null ? info.author : "Unknown", info.length));
+		String title = info.title;
+		if (title == null || title.isBlank() || title.equalsIgnoreCase("Unknown title"))
+		{
+		    if (info.uri != null && !info.uri.isBlank())
+		    {
+		        String path = info.uri.replace('\\', '/');
+		        int lastSlash = path.lastIndexOf('/');
+		        String filename = (lastSlash >= 0) ? path.substring(lastSlash + 1) : path;
+		        int lastDot = filename.lastIndexOf('.');
+		        title = (lastDot > 0) ? filename.substring(0, lastDot) : filename;
+		    }
+		    else
+		    {
+		        title = "Unknown Title";
+		    }
+		}
+
+		catalog.put(key, new TrackMeta(
+		        key,
+		        title,
+		        (info.author != null && !info.author.isBlank() && !info.author.equalsIgnoreCase("Unknown artist"))
+		                ? info.author
+		                : "Unknown",
+		        info.length));
 
 		serverCounts.computeIfAbsent(guildId, k -> new ConcurrentHashMap<>()).merge(key, 1, Integer::sum);
 
